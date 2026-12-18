@@ -4,7 +4,7 @@
 
 ## Подготовка Debian 12/13 (amd64)
 
-Скрипты ниже по умолчанию показывают план. Только `--apply` обновляет индексы APT и устанавливает пакеты.
+Скрипты установки системных пакетов по умолчанию показывают план. Только `--apply` обновляет индексы APT и устанавливает пакеты.
 
 ### Драйвер NVIDIA
 
@@ -19,7 +19,23 @@ bash scripts/install-nvidia-driver-debian.sh --min-driver 570.124.06 --apply
 
 Для Docker на хосте дополнительно нужен [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html); этот скрипт устанавливает только драйвер и его зависимости.
 
-### Математические библиотеки
+### Научные библиотеки Python
+
+Для численных вычислений и постобработки: NumPy, SciPy, SymPy, Matplotlib, pandas, h5py и meshio.
+Это отдельное окружение, не часть сборки nekRS или CUDA. [Виртуальное окружение Python](https://docs.python.org/3/library/venv.html) не меняет системные пакеты.
+
+```bash
+# Только если Python или модуль venv ещё не установлены:
+sudo apt install python3 python3-venv
+
+# Из корня репозитория; для самого скрипта sudo не нужен:
+bash scripts/install-python-libs-debian.sh
+source .venv/bin/activate
+```
+
+По умолчанию окружение создаётся в `.venv` рядом с README. Другой путь: `bash scripts/install-python-libs-debian.sh --venv "$HOME/.venvs/nekrs-science"`. Ничего редактировать не нужно. Скрипт ставит готовые колёса без компиляции и после установки проверяет зависимости и работу библиотек. Для `Sinusoidal/build_sinusoidal_mesh.py` отдельно нужен исполняемый `gmsh` в PATH.
+
+### Системные математические библиотеки (опционально)
 
 ```bash
 bash scripts/install-math-libs-debian.sh --full

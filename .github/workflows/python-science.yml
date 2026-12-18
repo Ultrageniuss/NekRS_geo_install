@@ -1,0 +1,31 @@
+name: Python science packages on Debian
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/install-python-libs-debian.sh'
+      - 'requirements-science.txt'
+      - '.github/workflows/python-science.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        debian: ['12', '13']
+    container: debian:${{ matrix.debian }}
+    steps:
+      - name: Install system Python and checkout prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates python3 python3-venv
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install and exercise scientific libraries
+        run: |
+          bash -n scripts/install-python-libs-debian.sh
+          bash scripts/install-python-libs-debian.sh

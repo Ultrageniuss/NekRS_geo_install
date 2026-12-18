@@ -1,0 +1,8 @@
+# Science and CFD post-processing; Debian 12/13 system Python (3.11/3.13).
+numpy>=2.2,<3
+scipy>=1.15,<2
+sympy>=1.14,<2
+matplotlib>=3.10,<4
+pandas>=2.2.3,<3
+h5py>=3.13,<4
+meshio==5.3.5
