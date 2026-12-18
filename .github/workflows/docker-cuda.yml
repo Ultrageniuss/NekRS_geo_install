@@ -1,0 +1,33 @@
+name: Build CUDA container
+on:
+  push:
+    branches: [docker]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - 'docker/**'
+      - '.github/workflows/docker-cuda.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check smoke script syntax
+        run: bash -n docker/smoke-cuda.sh
+      - name: Build CUDA image without a GPU
+        run: docker build --platform linux/amd64 --build-arg BUILD_JOBS=2 -t nekrs-cuda:ci .
+      - name: Verify installed binaries and CUDA linkage
+        run: |
+          docker run --rm nekrs-cuda:ci bash -ec '
+            nvcc --version
+            test -x "$NEKRS_HOME/bin/nekrs"
+            test -f "$NEKRS_HOME/examples/channel/channel.par"
+            readelf -d "$NEKRS_HOME/occa/lib/libocca.so" | grep -F "[libcuda.so.1]"
+            bash -n /usr/local/bin/nekrs-cuda-smoke
+          '
