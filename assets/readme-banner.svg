@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title description">
+<title id="title">nekRS — Geometry and CUDA</title>
+<desc id="description">Abstract computational fluid dynamics streamlines bending around a dark circular element, on a navy engineering grid.</desc>
+<defs>
+ <linearGradient id="background" x2="100%" y2="100%" gradientUnits="objectBoundingBox"><stop stop-color="#08111f"/><stop offset="1" stop-color="#101c37"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#17648b" stop-opacity=".46"/><stop offset="1" stop-color="#17648b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="flow" x1="600" y1="0" x2="1240" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#14b8a6" stop-opacity="0"/><stop offset=".23" stop-color="#36ccef"/><stop offset=".66" stop-color="#818cf8"/><stop offset="1" stop-color="#d19cff" stop-opacity=".45"/></linearGradient>
+ <linearGradient id="accent"><stop stop-color="#5ff2df"/><stop offset="1" stop-color="#81a5ff"/></linearGradient>
+ <linearGradient id="disk" x2="100%" y2="100%" gradientUnits="objectBoundingBox"><stop stop-color="#263b61"/><stop offset="1" stop-color="#0b1325"/></linearGradient>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 36 0 H 0 V 36" fill="none" stroke="#7995bd" stroke-opacity=".13"/></pattern>
+ <clipPath id="frame"><rect x="1" y="1" width="1278" height="358" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+ <rect width="1280" height="360" fill="url(#background)"/>
+ <ellipse cx="995" cy="177" rx="404" ry="255" fill="url(#halo)"/>
+ <rect width="1280" height="360" fill="url(#grid)"/>
+ <path d="M 674 193 H 1222 M 920 40 V 315" stroke="#a9c5e8" stroke-opacity=".20" stroke-dasharray="4 7"/>
+ <g stroke="url(#flow)" fill="none" stroke-linecap="round">
+ <path d="M 578 75.0 C 720 52.0 745 89.8 825 84.8 S 934 70.8 1008 70.8 S 1150 -8.1 1276 -8.1" opacity="0.47" stroke-width="2"/>
+<path d="M 578 85.0 C 720 62.0 745 96.6 825 91.6 S 934 80.3 1008 80.3 S 1150 6.0 1276 6.0" opacity="0.49" stroke-width="1.15"/>
+<path d="M 578 95.0 C 720 72.0 745 103.4 825 98.4 S 934 89.8 1008 89.8 S 1150 20.1 1276 20.1" opacity="0.51" stroke-width="1.15"/>
+<path d="M 578 105.0 C 720 82.0 745 110.2 825 105.2 S 934 99.3 1008 99.3 S 1150 34.2 1276 34.2" opacity="0.53" stroke-width="1.15"/>
+<path d="M 578 115.0 C 720 92.0 745 117.0 825 112.0 S 934 108.8 1008 108.8 S 1150 48.3 1276 48.3" opacity="0.55" stroke-width="2"/>
+<path d="M 578 125.0 C 720 102.0 745 123.8 825 118.8 S 934 118.3 1008 118.3 S 1150 62.4 1276 62.4" opacity="0.57" stroke-width="1.15"/>
+<path d="M 578 135.0 C 720 112.0 745 130.6 825 125.6 S 934 127.8 1008 127.8 S 1150 76.5 1276 76.5" opacity="0.59" stroke-width="1.15"/>
+<path d="M 578 145.0 C 720 122.0 745 137.4 825 132.4 S 934 137.3 1008 137.3 S 1150 90.6 1276 90.6" opacity="0.60" stroke-width="1.15"/>
+<path d="M 578 155.0 C 720 132.0 745 144.2 825 139.2 S 934 146.8 1008 146.8 S 1150 104.7 1276 104.7" opacity="0.62" stroke-width="2"/>
+<path d="M 578 165.0 C 720 142.0 745 151.0 825 146.0 S 934 156.3 1008 156.3 S 1150 118.8 1276 118.8" opacity="0.64" stroke-width="1.15"/>
+<path d="M 578 175.0 C 720 152.0 745 157.8 825 152.8 S 934 165.8 1008 165.8 S 1150 132.8 1276 132.8" opacity="0.66" stroke-width="1.15"/>
+<path d="M 578 185.0 C 720 162.0 745 164.6 825 159.6 S 934 175.3 1008 175.3 S 1150 146.9 1276 146.9" opacity="0.68" stroke-width="1.15"/>
+<path d="M 578 195.0 C 720 172.0 745 233.4 825 228.4 S 934 254.8 1008 254.8 S 1150 161.1 1276 161.1" opacity="0.68" stroke-width="2"/>
+<path d="M 578 205.0 C 720 182.0 745 240.2 825 235.2 S 934 264.3 1008 264.3 S 1150 175.2 1276 175.2" opacity="0.66" stroke-width="1.15"/>
+<path d="M 578 215.0 C 720 192.0 745 247.0 825 242.0 S 934 273.8 1008 273.8 S 1150 189.3 1276 189.3" opacity="0.64" stroke-width="1.15"/>
+<path d="M 578 225.0 C 720 202.0 745 253.8 825 248.8 S 934 283.3 1008 283.3 S 1150 203.3 1276 203.3" opacity="0.62" stroke-width="1.15"/>
+<path d="M 578 235.0 C 720 212.0 745 260.6 825 255.6 S 934 292.8 1008 292.8 S 1150 217.4 1276 217.4" opacity="0.60" stroke-width="2"/>
+<path d="M 578 245.0 C 720 222.0 745 267.4 825 262.4 S 934 302.3 1008 302.3 S 1150 231.6 1276 231.6" opacity="0.59" stroke-width="1.15"/>
+<path d="M 578 255.0 C 720 232.0 745 274.2 825 269.2 S 934 311.8 1008 311.8 S 1150 245.6 1276 245.6" opacity="0.57" stroke-width="1.15"/>
+<path d="M 578 265.0 C 720 242.0 745 281.0 825 276.0 S 934 321.3 1008 321.3 S 1150 259.8 1276 259.8" opacity="0.55" stroke-width="1.15"/>
+<path d="M 578 275.0 C 720 252.0 745 287.8 825 282.8 S 934 330.8 1008 330.8 S 1150 273.9 1276 273.9" opacity="0.53" stroke-width="2"/>
+<path d="M 578 285.0 C 720 262.0 745 294.6 825 289.6 S 934 340.3 1008 340.3 S 1150 287.9 1276 287.9" opacity="0.51" stroke-width="1.15"/>
+<path d="M 578 295.0 C 720 272.0 745 301.4 825 296.4 S 934 349.8 1008 349.8 S 1150 302.0 1276 302.0" opacity="0.49" stroke-width="1.15"/>
+<path d="M 578 305.0 C 720 282.0 745 308.2 825 303.2 S 934 359.3 1008 359.3 S 1150 316.1 1276 316.1" opacity="0.47" stroke-width="1.15"/>
+ </g>
+ <circle cx="920" cy="198" r="44" fill="#121c31" stroke="#7195c4" stroke-opacity=".45" stroke-dasharray="3 5"/>
+ <circle cx="920" cy="198" r="34" fill="url(#disk)" stroke="#97bcf3" stroke-width="1.25"/>
+ <circle cx="920" cy="198" r="25" fill="none" stroke="#91acd5" stroke-opacity=".35"/>
+ <path d="M 910 198 H 930 M 920 188 V 208" stroke="#a6c6ee" stroke-opacity=".75"/>
+ <circle cx="920" cy="198" r="2.5" fill="#b9ddff"/>
+ <path d="M 54 62 H 85" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+ <path d="M 54 299 H 547" stroke="#97b1d6" stroke-opacity=".22"/>
+ <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <text x="99" y="67" font-size="15" font-weight="650" letter-spacing="3.1" fill="#a4bedf">COMPUTATIONAL FLUID DYNAMICS</text>
+  <text x="50" y="174" font-size="104" font-weight="740" letter-spacing="-5.5" fill="#f3f8ff">nek<tspan fill="url(#accent)">RS</tspan></text>
+  <text x="55" y="220" font-size="27" font-weight="500" letter-spacing=".1" fill="#c3d4ec">Geometry &amp; CUDA setup</text>
+ </g>
+ <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="14" font-weight="650" letter-spacing="1.8">
+  <rect x="54" y="247" width="82" height="29" rx="5" fill="#12363f" stroke="#43d2c2" stroke-opacity=".43"/>
+  <rect x="145" y="247" width="75" height="29" rx="5" fill="#192b4d" stroke="#789dff" stroke-opacity=".44"/>
+  <rect x="229" y="247" width="91" height="29" rx="5" fill="#262744" stroke="#a995f7" stroke-opacity=".48"/>
+  <text x="95" y="266" text-anchor="middle" fill="#76edde">CUDA</text>
+  <text x="182.5" y="266" text-anchor="middle" fill="#b1cbff">MPI</text>
+  <text x="274.5" y="266" text-anchor="middle" fill="#d2c6ff">LINUX</text>
+  <text x="55" y="324" fill="#8199bd" font-size="11" letter-spacing="2.1">INSTALLATION GUIDE</text>
+  <text x="1195" y="324" fill="#9caed4" font-size="11" text-anchor="end" letter-spacing="2.1">SCHEMATIC FLOW</text>
+ </g>
+</g>
+<rect x="1" y="1" width="1278" height="358" rx="18" fill="none" stroke="#6383b3" stroke-opacity=".46"/>
+</svg>

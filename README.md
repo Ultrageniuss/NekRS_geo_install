@@ -1,5 +1,7 @@
 # NekRS_geo_install
 
+![nekRS — баннер проекта с линиями тока](assets/readme-banner.svg)
+
 # Проверка ПК перед установкой nekRS с CUDA
 
 ## 1. Операционная система
