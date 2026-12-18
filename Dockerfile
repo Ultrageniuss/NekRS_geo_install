@@ -4,7 +4,7 @@ FROM ubuntu:22.04@sha256:9040fa528ca1bf83869d9572c53fa2047335e980ac5606774b369d3
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      ca-certificates curl xz-utils git build-essential gfortran cmake openmpi-bin libopenmpi-dev \
+      ca-certificates curl wget xz-utils git build-essential gfortran cmake openmpi-bin libopenmpi-dev \
  && rm -rf /var/lib/apt/lists/*
 
 # Official CUDA 12.8.1 redistributables. Only the compiler/runtime components
@@ -34,6 +34,9 @@ ENV PATH="/opt/nekrs/bin:/opt/cuda/bin:${PATH}" \
 
 FROM toolchain AS builder
 ARG BUILD_JOBS=2
+# Link against the CUDA driver stub during the build only. The real driver is
+# injected by NVIDIA Container Toolkit when the final image runs on a GPU host.
+RUN ln -sfn libcuda.so /opt/cuda/lib/stubs/libcuda.so.1
 RUN git clone --depth 1 --branch v26.0 https://github.com/Nek5000/nekRS.git /src/nekrs \
  && test "$(git -C /src/nekrs rev-parse HEAD)" = 96b3cf9e5bacede16568826c04a21bc0fe50dc7d
 
@@ -41,6 +44,8 @@ RUN CC=mpicc CXX=mpicxx FC=mpifort cmake -G 'Unix Makefiles' -S /src/nekrs -B /s
       -DCMAKE_INSTALL_PREFIX=/opt/nekrs \
       -DCUDAToolkit_ROOT=/opt/cuda \
       -DCMAKE_CUDA_COMPILER=/opt/cuda/bin/nvcc \
+      -DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath-link,/opt/cuda/lib/stubs \
+      -DCMAKE_SHARED_LINKER_FLAGS=-Wl,-rpath-link,/opt/cuda/lib/stubs \
       -DBACKEND_DEFAULT=CUDA \
       -DOCCA_ENABLE_CUDA=ON \
       -DOCCA_ENABLE_HIP=OFF -DOCCA_ENABLE_DPCPP=OFF -DOCCA_ENABLE_OPENCL=OFF -DOCCA_ENABLE_METAL=OFF \
@@ -49,7 +54,8 @@ RUN CC=mpicc CXX=mpicxx FC=mpifort cmake -G 'Unix Makefiles' -S /src/nekrs -B /s
       '-DNEKRS_C_FLAGS=-O3 -g' '-DNEKRS_CXX_FLAGS=-O3 -g' '-DNEKRS_Fortran_FLAGS=-O3 -g' \
       '-DOCCA_CXXFLAGS=-w -O3 -g -ffast-math' \
       '-DOCCA_CUDA_COMPILER_FLAGS=-w -O3 -lineinfo --use_fast_math -ccbin=/usr/bin/g++' \
- && cmake --build /src/build --target install --parallel "$BUILD_JOBS" \
+ && { cmake --build /src/build --target install --parallel "$BUILD_JOBS" \
+      || { find /src/build -name build.log -type f -print -exec tail -n 70 {} \; ; exit 1; }; } \
  && test -x /opt/nekrs/bin/nekrs \
  && test -f /opt/nekrs/examples/channel/channel.par \
  && readelf -d /opt/nekrs/occa/lib/libocca.so | grep -F '[libcuda.so.1]'
