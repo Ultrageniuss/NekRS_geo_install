@@ -2,20 +2,114 @@
 
 ![nekRS — баннер проекта с линиями тока](assets/readme-banner.svg)
 
-## Подготовка Debian 12/13 (amd64)
+## Установка nekRS с NVIDIA CUDA на Debian 12/13 (amd64)
+
+Это установка **без Docker**: nekRS собирается в домашний каталог. Нужны NVIDIA GPU, рабочий драйвер и совместимый CUDA Toolkit на самом Debian. Для варианта без тулкита на хосте см. [отдельную инструкцию Docker](https://github.com/Ultrageniuss/NekRS_geo_install/tree/docker#readme).
+
+### 1. Скачать репозиторий и проверить сервер
+
+От обычного пользователя установите Git и unzip, если их ещё нет (без sudo попросите администратора):
+
+```bash
+sudo apt update
+sudo apt install git unzip
+```
+
+```bash
+git clone --branch main --single-branch https://github.com/Ultrageniuss/NekRS_geo_install.git
+cd NekRS_geo_install
+cat /etc/os-release
+uname -m
+getconf GNU_LIBC_VERSION
+nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv
+df -h "$HOME" /tmp
+```
+
+Если репозиторий уже скачан, используйте его каталог вместо повторного клонирования. Для сборки нужны доступ к интернету и место для исходников, тулкита и временных файлов.
+
+### 2. Проверить или установить драйвер
+
+```bash
+nvidia-smi -L
+```
+
+Если команда показывает нужную карту и драйвер совместим с выбранным Toolkit, ничего переустанавливать не надо. Если драйвера нет, запустите [скрипт подготовки Debian](scripts/install-nvidia-driver-debian.sh) сначала в режиме предпросмотра, а затем с `--apply`. Команды и ограничения описаны в [разделе про драйвер](#драйвер-nvidia). После установки перезагрузите сервер **в согласованное окно**, снова войдите и повторите `nvidia-smi -L`. Не запускайте долгую сборку, пока команда не показывает GPU.
+
+### 3. Выбрать CUDA Toolkit и компилятор
+
+```bash
+nvcc --version
+g++ --version
+```
+
+Не путайте поле `CUDA Version` в `nvidia-smi` с установленным тулкитом: версию тулкита показывает `nvcc`. Если совместимый Toolkit уже установлен, используйте его. Установщик требует Toolkit **от 12.0**; это нижняя граница, а не гарантия совместимости с конкретной картой или Debian.
+
+| Система | С чего начать, если Toolkit не установлен |
+| --- | --- |
+| Debian 12 | [CUDA 12.8.1 для Debian 12](https://docs.nvidia.com/cuda/archive/12.8.1/cuda-installation-guide-linux/index.html), ориентир по драйверу для этой версии [570.124.06](https://docs.nvidia.com/cuda/archive/12.8.1/cuda-toolkit-release-notes/index.html). |
+| Debian 13 | [CUDA 13.1.1 для Debian 13](https://docs.nvidia.com/cuda/archive/13.1.1/cuda-installation-guide-linux/index.html) с GCC/G++ 14, если поддерживается карта (Turing или новее) и драйвер подходит. Ориентир по драйверу для этой версии [590.48.01](https://docs.nvidia.com/cuda/archive/13.1.1/cuda-toolkit-release-notes/index.html). Для более старых GPU не выбирайте CUDA 13 автоматически. |
+
+В инструкции NVIDIA выберите репозиторий **своего выпуска Debian**. После его настройки проверьте кандидата через `apt-cache policy cuda-toolkit-12-8` или `apt-cache policy cuda-toolkit-13-1` и установите только выбранный пакет: `sudo apt install cuda-toolkit-12-8` **или** `sudo apt install cuda-toolkit-13-1`. Метапакет `cuda` здесь не нужен: он может переустановить драйвер. Для точного воспроизведения версии 12.8.1 или 13.1.1 используйте соответствующий локальный репозиторий NVIDIA либо сверяйте версию пакета: имя пакета фиксирует ветку, а не патч.
+
+На Debian 13 с glibc 2.41 CUDA 12.8 давала конфликт заголовков `sinpi`/`cospi`. На тестовой машине CUDA 13.1.1 с GCC 14.2 прошла пробную компиляцию и сборку OCCA, но без запуска на реальной видеокарте. Не меняйте системную glibc ради установки. Если драйвер слишком стар или карта не поддерживается выбранной версией, сначала подберите совместимую связку; сам скрипт не исправит несовместимость.
+
+### 4. Распаковать и запустить установщик
+
+Из корня репозитория:
+
+```bash
+unzip nekrs-installer-cpu-cuda.zip -d nekrs-installer
+cd nekrs-installer
+bash install-nekrs.sh --help
+```
+
+Если рабочий `nvcc` уже в `PATH`:
+
+```bash
+bash install-nekrs.sh --backend cuda
+```
+
+Если нужно выбрать конкретный Toolkit, вместо предыдущей команды укажите **его каталог**, а не путь к файлу `nvcc`:
+
+```bash
+# Пример для Debian 13. На Debian 12 замените путь на установленный, например /usr/local/cuda-12.8.
+bash install-nekrs.sh --backend cuda --cuda-home /usr/local/cuda-13.1
+```
+
+Скрипт редактировать не нужно. Запускайте **без sudo**: APT попросит права сам, если не хватает Git, wget, GCC/G++, GFortran, Make, CMake (нужен ≥ 3.21) или Open MPI. Если всё уже поставил администратор, добавьте `--skip-deps`, чтобы скрипт не вызывал APT. Для CUDA используйте явный `--backend cuda`, чтобы не получить CPU-сборку незаметно.
+
+Скрипт сначала компилирует **и запускает** маленькое ядро CUDA. Только затем скачивает и собирает nekRS v26.0. Сборка использует две параллельные задачи по умолчанию; больше можно указать через `--jobs N`. Результат по умолчанию лежит в `~/.local/nekrs-cuda`. Если этот каталог уже существует, скрипт его не перезапишет: для повторной установки задайте другой, ещё не созданный абсолютный путь через `--prefix`.
+
+### 5. Убедиться, что расчёт идёт на GPU
+
+При обычной установке скрипт сам выполняет два шага примера `channel` с одним MPI-процессом и явным `--backend cuda`. Не добавляйте `--skip-test` для первой установки. Признак успеха: сообщение `Тест channel: 2 шага выполнены`, а в `run.log` выбран CUDA и виден второй шаг. Путь к тесту скрипт напечатает: `~/nekrs-cases/channel-test.XXXXXXXX/`. Журнал сборки: `~/.cache/nekrs/build-v26.0.XXXXXXXX/install.log`.
+
+Для своего кейса в новом терминале:
+
+```bash
+source "$HOME/.local/nekrs-cuda/nekrs-env.sh"
+# Перейдите в каталог с mycase.par и сеткой.
+nrsmpi mycase 1 --backend cuda
+```
+
+При нестандартном `--prefix` берите `nekrs-env.sh` из этого каталога. Скрипт не меняет `~/.bashrc`. Для первого прогона оставьте один MPI-процесс: основные ядра OCCA запускаются на GPU, HYPRE в этой сборке работает на CPU, GPU-aware MPI выключен.
+
+**Что проверено:** [GitHub Actions](https://github.com/Ultrageniuss/NekRS_geo_install/actions/runs/50292087597) подтвердил сборку и CUDA-линковку **Docker-варианта**, не нативный запуск на GPU. Итоговый тест `channel` для нативной установки выполняется на вашем сервере.
+
+## Скрипты подготовки Debian
 
 Скрипты установки системных пакетов по умолчанию показывают план. Только `--apply` обновляет индексы APT и устанавливает пакеты.
 
 ### Драйвер NVIDIA
 
-Если `nvidia-smi` уже работает и версия подходит, ничего переустанавливать не надо. Для Docker-образа из ветки `docker` используйте **570.124.06** как консервативный ориентир для CUDA 12.8 Update 1, а не как универсальное требование для любой CUDA.
+Если `nvidia-smi` уже работает и версия подходит, ничего переустанавливать не надо. Параметр `--min-driver` позволяет проверить нижний порог именно для выбранного Toolkit. Не используйте ориентир от Docker автоматически для нативного CUDA 13.1.
 
 ```bash
-bash scripts/install-nvidia-driver-debian.sh --min-driver 570.124.06
-bash scripts/install-nvidia-driver-debian.sh --min-driver 570.124.06 --apply
+bash scripts/install-nvidia-driver-debian.sh
+bash scripts/install-nvidia-driver-debian.sh --apply
 ```
 
-Скрипт проверяет наличие NVIDIA GPU, доступные пакеты и заголовки ядра, а перед установкой драйвера сверяет рекомендацию `nvidia-detect`. Если APT не предлагает совместимый пакет, он остановится: подберите подходящий источник по [инструкции NVIDIA для Debian](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/debian.html). Не добавляйте репозитории другого выпуска Debian. Скрипт не меняет APT-источники, не отключает Secure Boot и не перезагружает ПК. Уже работающий драйвер не обновляется без явного `--allow-upgrade` и минимальной версии. После установки запланируйте перезагрузку и проверьте `nvidia-smi`.
+Скрипт проверяет наличие NVIDIA GPU, доступные пакеты и заголовки ядра, а перед установкой драйвера сверяет рекомендацию `nvidia-detect`. Если APT не предлагает совместимый пакет, он остановится: подберите подходящий источник по [инструкции NVIDIA для Debian](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/debian.html). Не добавляйте репозитории другого выпуска Debian. Скрипт не меняет APT-источники, не отключает Secure Boot и не перезагружает сервер. Если включён Secure Boot, для модуля DKMS может потребоваться регистрация ключа MOK по процедуре Debian; не отключайте защиту ради установки. Уже работающий драйвер не обновляется без явного `--allow-upgrade` и минимальной версии. После установки запланируйте перезагрузку и проверьте `nvidia-smi`.
 
 Для Docker на хосте дополнительно нужен [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html); этот скрипт устанавливает только драйвер и его зависимости.
 
