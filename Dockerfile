@@ -58,7 +58,7 @@ RUN CC=mpicc CXX=mpicxx FC=mpifort cmake -G 'Unix Makefiles' -S /src/nekrs -B /s
       || { find /src/build -name build.log -type f -print -exec tail -n 70 {} \; ; exit 1; }; } \
  && test -x /opt/nekrs/bin/nekrs \
  && test -f /opt/nekrs/examples/channel/channel.par \
- && readelf -d /opt/nekrs/occa/lib/libocca.so | grep -F '[libcuda.so.1]'
+ && readelf -d /opt/nekrs/lib/libocca.so | grep -F '[libcuda.so.1]'
 
 FROM toolchain AS final
 COPY --from=builder /opt/nekrs /opt/nekrs

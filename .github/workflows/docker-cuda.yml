@@ -28,6 +28,6 @@ jobs:
             nvcc --version
             test -x "$NEKRS_HOME/bin/nekrs"
             test -f "$NEKRS_HOME/examples/channel/channel.par"
-            readelf -d "$NEKRS_HOME/occa/lib/libocca.so" | grep -F "[libcuda.so.1]"
+            readelf -d "$NEKRS_HOME/lib/libocca.so" | grep -F "[libcuda.so.1]"
             bash -n /usr/local/bin/nekrs-cuda-smoke
           '
